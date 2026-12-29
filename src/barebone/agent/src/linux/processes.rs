@@ -59,10 +59,13 @@ pub fn running_task_ids() -> Vec<u32> {
         return Vec::new();
     };
 
+    // Allocate before taking the tasklist lock: the read-lock section runs with IRQs
+    // disabled, so growing the vector inside it may sleep or trigger a lockdep/atomic
+    // context failure on devices with many tasks.
+    let mut ids = Vec::with_capacity(MAX_TASKS);
+
     let flags = lock_tasklist();
-    let ids = tasks_of(layout.init, layout.list)
-        .map(|task| read_id(task, layout))
-        .collect();
+    ids.extend(tasks_of(layout.init, layout.list).map(|task| read_id(task, layout)));
     unlock_tasklist(flags);
 
     ids

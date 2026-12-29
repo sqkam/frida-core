@@ -330,7 +330,8 @@ mod entrypoint_blob {
             #[cfg(all(feature = "linux-injected", any(target_arch = "x86_64", target_arch = "aarch64")))]
             {
                 kernel::learn_when_to_sleep();
-                kernel::open_control_channel();
+                // Disabled on this target: installing Gum's kernel hooks here crashes the system.
+                // kernel::open_control_channel();
             }
 
             let wake_token = ptr::addr_of_mut!(glib::WAKEUP_TOKEN) as *const u8;
